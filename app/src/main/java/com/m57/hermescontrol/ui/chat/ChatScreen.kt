@@ -108,6 +108,8 @@ import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.share.ShareInbox
 import com.m57.hermescontrol.shortcuts.ShortcutRefreshEvents
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
+import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
+import com.m57.hermescontrol.ui.chat.artifacts.ArtifactPreviewDialog
 import com.m57.hermescontrol.ui.chat.components.ChatAppUpdateSection
 import com.m57.hermescontrol.ui.chat.components.ChatConnectionBanner
 import com.m57.hermescontrol.ui.chat.components.ChatHistoryWindowBanner
@@ -458,6 +460,7 @@ fun ChatScreen(
         }
     }
     var viewingImage by rememberSaveable { mutableStateOf<ImageViewerModel?>(null) }
+    var viewingArtifact by remember { mutableStateOf<ArtifactModel?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val imagePaste =
         rememberChatImagePaste(viewModel) { message ->
@@ -923,6 +926,7 @@ fun ChatScreen(
                             onOpenAttachment = viewModel::openAttachment,
                             onSaveAttachment = onSaveAttachment,
                             onImageClick = { viewingImage = it },
+                            onArtifactClick = { viewingArtifact = it },
                             onRespondApproval = { action, requestId, reason ->
                                 viewModel.respondToApproval(action, requestId, reason)
                             },
@@ -1329,6 +1333,13 @@ fun ChatScreen(
                 onDismissRequest = { viewingImage = null },
                 title = image.name.ifBlank { null },
                 mimeType = image.mimeType,
+            )
+        }
+
+        viewingArtifact?.let { artifact ->
+            ArtifactPreviewDialog(
+                artifact = artifact,
+                onDismissRequest = { viewingArtifact = null },
             )
         }
 
